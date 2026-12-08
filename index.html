@@ -63,6 +63,7 @@ input{font:inherit;width:100%;background:#fffd;border:0;border-bottom:2px solid 
 #acts{text-align:center;padding:0 12px;visibility:hidden;opacity:0;transition:.6s .6s}#acts.on{visibility:visible;opacity:1}
 #hero #sh{filter:drop-shadow(0 0 14px #fff)}.letter>img{position:absolute;width:104px;left:50%;top:-34px;translate:-50% 0}
 .s img{display:block}.comet{position:fixed;left:-6vw;bottom:-4vh;width:min(44vw,460px);pointer-events:none}.sym{width:120px;margin-bottom:10px}
+#stage{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}#pc *{pointer-events:none;-webkit-user-drag:none}
 </style></head><body>
 <div class="bg"></div><div class="stripe" style="left:22vw;width:2vw"></div><div class="stripe" style="left:31vw;width:2vw"></div><div class="stripe" style="left:35vw;width:15vw;opacity:.6"></div>
 <img class="cut" id="e1" data-a="EYE1" alt=""><img class="cut" id="e2" data-a="EYE2" alt="">
@@ -104,9 +105,10 @@ const pc=$('#pc'),gate=$('#gate'),env=$('#env');let ry=0,x0=null,r0=0,moved=0;
 const turn=(y,x=0)=>pc.style.transform=`rotateX(${x}deg) rotateY(${y}deg)`,flip=()=>turn(ry+=180);
 const gateIn=()=>{gate.classList.remove('gone');env.classList.remove('torn');$('#acts').classList.remove('on');turn(ry=0);document.body.style.overflow='hidden'};gateIn();
 env.onclick=()=>{env.classList.add('torn');$('#acts').classList.add('on')};
-pc.onpointerdown=e=>{x0=e.clientX;r0=e.clientY;moved=0;pc.setPointerCapture(e.pointerId);pc.style.transition='none'};
-pc.onpointermove=e=>{if(x0===null)return;moved=e.clientX-x0;turn(ry+moved*.7,Math.max(-18,Math.min(18,(r0-e.clientY)*.15)))};
-pc.onpointerup=pc.onpointercancel=e=>{if(x0===null)return;x0=null;pc.style.transition='';if(Math.abs(moved)<6&&e.type=='pointerup')flip();else turn(ry=Math.round((ry+moved*.7)/180)*180)};
+const st=$('#stage');st.ondragstart=e=>e.preventDefault();
+st.onpointerdown=e=>{if(!env.classList.contains('torn')||e.button)return;e.preventDefault();x0=e.clientX;r0=e.clientY;moved=0;st.setPointerCapture(e.pointerId);pc.style.transition='none';st.style.cursor='grabbing'};
+st.onpointermove=e=>{if(x0===null)return;moved=e.clientX-x0;turn(ry+moved*.7,Math.max(-18,Math.min(18,(r0-e.clientY)*.15)))};
+st.onpointerup=st.onpointercancel=e=>{if(x0===null)return;x0=null;pc.style.transition='';st.style.cursor='';if(Math.abs(moved)<6){if(e.type=='pointerup')flip();else turn(ry)}else{const steps=Math.abs(moved)>40?Math.sign(moved)*Math.max(1,Math.round(Math.abs(moved)*.7/180)):0;turn(ry+=steps*180)}};
 pc.onkeydown=e=>{if(['Enter',' ','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(ry+=e.key=='ArrowLeft'?-180:180)}};
 $('#flip').onclick=flip;
 $('#enter').onclick=()=>{gate.classList.add('gone');document.body.style.overflow='';scrollTo({top:0,behavior:'instant'})};
